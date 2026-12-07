@@ -1,0 +1,6 @@
+{
+  "name": "Capital Gains Tax Calculator (India)",
+  "description": "Compare Property LTCG (12.5% vs 20% with official CII indexation), Stocks & Mutual Funds, and Crypto (VDA) taxes in India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
