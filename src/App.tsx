@@ -868,13 +868,13 @@ export default function App() {
           <div className="w-full sm:max-w-[720px] lg:max-w-[1160px] mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] lg:pl-[max(2rem,env(safe-area-inset-left))] lg:pr-[max(2rem,env(safe-area-inset-right))] py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
             <span>
               {country === 'US'
-                ? 'Based on 2026 US Federal IRS capital gains and ordinary income tax brackets.'
-                : 'Based on Indian Income Tax Act rules updated via Finance (No. 2) Act, 2024 (effective 23 July 2024).'}
+                ? 'Based on 2026 US Federal tax brackets.'
+                : "Updated for India's latest 2024–25 tax rules."}
             </span>
             <span>
               {country === 'US'
-                ? 'For informational estimates only · State taxes and 3.8% NIIT excluded.'
-                : 'For informational estimates only · Surcharge on high incomes excluded.'}
+                ? 'State taxes excluded.'
+                : 'High-income surcharge excluded.'}
             </span>
           </div>
         </footer>

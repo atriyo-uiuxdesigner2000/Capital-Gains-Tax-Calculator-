@@ -32,11 +32,11 @@ export const CryptoCalculator: React.FC<CryptoCalculatorProps> = ({
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="inline-flex items-center gap-1.5 min-w-0">
             <h2 className="text-base sm:text-lg font-semibold text-slate-900">
-              Crypto &amp; NFT Details
+              Crypto Details
             </h2>
             <InfoTooltip
               label="Crypto tax rules"
-              content="Under Section 115BBH, crypto and NFT profits are taxed at a flat 30%. Trading fees cannot be deducted, and crypto losses cannot lower tax on any other gains."
+              content="Crypto profits have a flat 30% tax in India. Trading fees cannot be subtracted, and crypto losses cannot lower tax on your other profits."
             />
           </div>
           <button
@@ -109,10 +109,10 @@ export const CryptoCalculator: React.FC<CryptoCalculatorProps> = ({
             <div className="inline-flex items-center gap-1">
               <span className="text-xs text-slate-500">30% Tax to Pay</span>
               <InfoTooltip
-                label="1% TDS info"
-                content={`Exchanges also deduct 1% TDS (${formatINR(
+                label="1% advance tax info"
+                content={`Exchanges also deduct 1% advance tax (${formatINR(
                   informationalTDS
-                )} on your selling price) under Section 194S, which counts toward this tax bill.`}
+                )} on your selling price), which counts toward this tax bill.`}
               />
             </div>
             <div className="text-[clamp(1.5rem,3.5vw,2.125rem)] leading-tight font-bold font-mono text-slate-950 tabular-nums mt-0.5 break-words">
@@ -138,30 +138,15 @@ export const CryptoCalculator: React.FC<CryptoCalculatorProps> = ({
 
           {inputs.includeCess && (
             <div className="flex items-center justify-between gap-2 text-xs">
-              <dt className="text-slate-500">Includes 4% Cess</dt>
+              <dt className="text-slate-500">Extra 4% Cess</dt>
               <dd className="font-mono text-slate-700 tabular-nums">
                 {formatINR(result.cess)}
               </dd>
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
-            <dt className="font-semibold text-slate-900 inline-flex items-center gap-1">
-              <span>30% Tax to Pay</span>
-              <InfoTooltip
-                label="1% TDS details"
-                content={`Includes 0% free limit. Also note: 1% TDS (${formatINR(
-                  informationalTDS
-                )}) is cut by exchanges under Section 194S and credited at ITR filing.`}
-              />
-            </dt>
-            <dd className="font-mono font-bold text-slate-950 tabular-nums text-right break-words">
-              {formatINR(result.totalTaxLiability)}
-            </dd>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 text-xs pt-1">
-            <dt className="text-slate-500">Money You Keep</dt>
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+            <dt className="text-slate-600 font-medium">Net Profit After Tax</dt>
             <dd
               className={`font-mono font-semibold tabular-nums text-right break-words ${
                 result.netProfitAfterTax > 0

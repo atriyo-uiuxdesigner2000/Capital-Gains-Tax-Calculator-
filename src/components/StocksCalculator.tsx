@@ -29,9 +29,9 @@ const DIRECT_PROFIT_PRESETS = [
 ];
 
 const ASSET_CATEGORIES: { id: EquityAssetCategory; label: string }[] = [
-  { id: 'listed_equity', label: 'Stocks / Equity MF' },
+  { id: 'listed_equity', label: 'Stocks & Equity' },
   { id: 'debt_mf', label: 'Debt Funds' },
-  { id: 'gold_hybrid_mf', label: 'Gold / Global MF' },
+  { id: 'gold_hybrid_mf', label: 'Gold & Global' },
 ];
 
 const SLAB_RATES = [0, 5, 10, 15, 20, 30];
@@ -62,8 +62,8 @@ export const StocksCalculator: React.FC<StocksCalculatorProps> = ({
               Stocks &amp; Mutual Funds
             </h2>
             <InfoTooltip
-              label="Stock tax sections"
-              content="Equity gains over 1 year fall under Section 112A (12.5% above ₹1.25L). Gains within 1 year fall under Section 111A (flat 20%). Debt funds bought from April 2023 are taxed at your income slab."
+              label="Stock tax rules"
+              content="Stocks and equity funds kept over 1 year get ₹1.25 Lakh tax-free profit per year, then 12.5% tax. Selling within 1 year has a flat 20% tax."
             />
           </div>
           <button
@@ -132,7 +132,7 @@ export const StocksCalculator: React.FC<StocksCalculatorProps> = ({
                 >
                   {isEquity
                     ? 'Sold within 1 year (20%)'
-                    : 'Sold within 2 years (Slab)'}
+                    : 'Sold within 2 years (Income Rate)'}
                 </button>
               </div>
 
@@ -235,8 +235,8 @@ export const StocksCalculator: React.FC<StocksCalculatorProps> = ({
             <div className="pt-2">
               <CurrencyInput
                 id="ltcg-exemption"
-                label="Tax-Free Limit Left"
-                tooltip="Section 112A gives ₹1,25,000 tax-free profit per year on stocks or equity funds kept over 1 year."
+                label="Yearly Tax-Free Limit"
+                tooltip="Every year, your first ₹1,25,000 of profit from long-term stocks is 100% tax-free."
                 value={inputs.ltcgExemptionAvailable}
                 max={125000}
                 onChange={(val) =>
@@ -250,7 +250,7 @@ export const StocksCalculator: React.FC<StocksCalculatorProps> = ({
           {showSlabSelector && (
             <div className="pt-2">
               <span className="block text-sm font-medium text-slate-700 mb-2">
-                Your Income Tax Slab
+                Your Income Tax Rate
               </span>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 {SLAB_RATES.map((rate) => (
@@ -283,7 +283,7 @@ export const StocksCalculator: React.FC<StocksCalculatorProps> = ({
             </div>
           </div>
           <span className="text-xs font-medium text-slate-500">
-            Rate: {result.taxRatePercent}%
+            Tax Rate: {result.taxRatePercent}%
             {inputs.includeCess ? ' + 4% Cess' : ''}
           </span>
         </div>
@@ -305,7 +305,7 @@ export const StocksCalculator: React.FC<StocksCalculatorProps> = ({
               <span>Tax-Free Limit</span>
               <InfoTooltip
                 label="Tax-free limit info"
-                content="Under Section 112A, up to ₹1,25,000 of profit per financial year is tax-free when selling stocks or equity mutual funds kept over 1 year."
+                content="Your first ₹1,25,000 of profit each year is 100% tax-free when you keep stocks or equity funds over 1 year."
               />
             </dt>
             <dd
@@ -328,22 +328,15 @@ export const StocksCalculator: React.FC<StocksCalculatorProps> = ({
 
           {inputs.includeCess && (
             <div className="flex items-center justify-between gap-2 text-xs">
-              <dt className="text-slate-500">Includes 4% Cess</dt>
+              <dt className="text-slate-500">Extra 4% Cess</dt>
               <dd className="font-mono text-slate-700 tabular-nums">
                 {formatINR(result.cess)}
               </dd>
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
-            <dt className="font-semibold text-slate-900">Tax to Pay</dt>
-            <dd className="font-mono font-bold text-slate-950 tabular-nums text-right break-words">
-              {formatINR(result.totalTax)}
-            </dd>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 text-xs pt-1">
-            <dt className="text-slate-500">Money You Keep</dt>
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+            <dt className="text-slate-600 font-medium">Net Profit After Tax</dt>
             <dd className="font-mono font-semibold text-emerald-700 tabular-nums text-right break-words">
               {formatINR(result.netProfit)}
             </dd>

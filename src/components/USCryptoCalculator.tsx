@@ -240,15 +240,8 @@ export const USCryptoCalculator: React.FC<USCryptoCalculatorProps> = ({
             </dd>
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
-            <dt className="font-semibold text-slate-900">Estimated Federal Tax</dt>
-            <dd className="font-mono font-bold text-slate-950 tabular-nums text-right break-words">
-              {formatUSD(result.totalTax)}
-            </dd>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 text-xs pt-1">
-            <dt className="text-slate-500">Money You Keep</dt>
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+            <dt className="text-slate-600 font-medium">Net Profit After Tax</dt>
             <dd
               className={`font-mono font-semibold tabular-nums text-right break-words ${
                 result.moneyYouKeep > 0

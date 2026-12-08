@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { Check, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import React from 'react';
+import { Check, RotateCcw } from 'lucide-react';
 import { motion } from 'motion/react';
 import { CurrencyInput } from './CurrencyInput';
 import { InfoTooltip } from './InfoTooltip';
+import { ModernYearSelect } from './ModernYearSelect';
 import {
-  OFFICIAL_CII_TABLE,
   PURCHASE_FY_OPTIONS,
   SALE_FY_OPTIONS,
   PropertyTaxInputs,
@@ -30,8 +30,6 @@ export const PropertyCalculator: React.FC<PropertyCalculatorProps> = ({
   onChange,
   onReset,
 }) => {
-  const [showCiiTable, setShowCiiTable] = useState(false);
-
   const result = calculatePropertyLTCG(inputs);
   const isBeforeCutoff = inputs.purchaseWindow === 'before_cutoff';
 
@@ -41,14 +39,6 @@ export const PropertyCalculator: React.FC<PropertyCalculatorProps> = ({
       ...prev,
       saleFY: newFy,
       saleCII: matched ? matched.defaultCII : 363,
-    }));
-  };
-
-  const handleSaleCIIChange = (raw: string) => {
-    const numeric = Number.parseInt(raw.replace(/[^0-9]/g, ''), 10);
-    onChange((prev) => ({
-      ...prev,
-      saleCII: Number.isFinite(numeric) ? numeric : 0,
     }));
   };
 
@@ -63,7 +53,7 @@ export const PropertyCalculator: React.FC<PropertyCalculatorProps> = ({
             </h2>
             <InfoTooltip
               label="Property tax rule info"
-              content="Long-term capital gains rules apply when you hold real estate for more than 24 months. Resident individuals and HUFs who bought before 23 July 2024 can pick the lower tax option."
+              content="If you owned the house for over 2 years, it counts as a long-term sale. Homes bought before 23 July 2024 let you pick whichever rule gives you a lower tax bill."
             />
           </div>
           <button
@@ -202,86 +192,50 @@ export const PropertyCalculator: React.FC<PropertyCalculatorProps> = ({
           {/* Year Bought & Year Sold */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <div className="inline-flex items-center gap-1.5">
-                  <label
-                    htmlFor="purchase-fy"
-                    className="block text-sm font-medium text-slate-700"
-                  >
-                    Year Bought
-                  </label>
-                  <InfoTooltip
-                    label="What is CII?"
-                    content="CII (Cost Inflation Index) is an official government number that measures how prices rise each year due to inflation."
-                  />
-                </div>
-                <span className="text-xs font-mono text-slate-400 tabular-nums">
-                  CII: {OFFICIAL_CII_TABLE[inputs.purchaseFY]}
-                </span>
+              <div className="flex items-center gap-1.5 mb-2 min-h-[20px]">
+                <label
+                  id="purchase-fy-label"
+                  htmlFor="purchase-fy"
+                  className="block text-sm font-medium text-slate-700"
+                >
+                  Year Bought
+                </label>
+                <InfoTooltip
+                  label="How Year Bought affects tax"
+                  content="Used to adjust your purchase price for inflation (Cost Inflation Index) so you pay less tax."
+                />
               </div>
-              <select
+              <ModernYearSelect
                 id="purchase-fy"
+                labelId="purchase-fy-label"
                 value={inputs.purchaseFY}
-                onChange={(e) =>
-                  onChange((prev) => ({ ...prev, purchaseFY: e.target.value }))
+                options={PURCHASE_FY_OPTIONS}
+                onChange={(fy) =>
+                  onChange((prev) => ({ ...prev, purchaseFY: fy }))
                 }
                 disabled={!isBeforeCutoff}
-                className="w-full min-h-[48px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-base sm:text-sm font-medium text-slate-900 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 disabled:bg-slate-100/70 disabled:text-slate-400 disabled:cursor-not-allowed"
-              >
-                {PURCHASE_FY_OPTIONS.map((fy) => (
-                  <option key={fy} value={fy}>
-                    {fy} (CII: {OFFICIAL_CII_TABLE[fy]})
-                  </option>
-                ))}
-              </select>
+                columns={2}
+              />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
+            <div>
+              <div className="flex items-center mb-2 min-h-[20px]">
                 <label
+                  id="sale-fy-label"
                   htmlFor="sale-fy"
-                  className="block text-sm font-medium text-slate-700 mb-2"
+                  className="block text-sm font-medium text-slate-700"
                 >
                   Year Sold
                 </label>
-                <select
-                  id="sale-fy"
-                  value={inputs.saleFY}
-                  onChange={(e) => handleSaleFYChange(e.target.value)}
-                  className="w-full min-h-[48px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-base sm:text-sm font-medium text-slate-900 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
-                >
-                  {SALE_FY_OPTIONS.map((opt) => (
-                    <option key={opt.fy} value={opt.fy}>
-                      {opt.fy}
-                    </option>
-                  ))}
-                </select>
               </div>
-
-              <div>
-                <div className="flex items-center gap-1 mb-2">
-                  <label
-                    htmlFor="sale-cii"
-                    className="block text-sm font-medium text-slate-700"
-                  >
-                    Sale CII
-                  </label>
-                  <InfoTooltip
-                    label="Sale CII info"
-                    content="Official CII for 2024-25 is 363. You can edit this number if calculating for a future year."
-                  />
-                </div>
-                <input
-                  id="sale-cii"
-                  type="number"
-                  inputMode="decimal"
-                  min={100}
-                  max={2000}
-                  value={inputs.saleCII || ''}
-                  onChange={(e) => handleSaleCIIChange(e.target.value)}
-                  className="w-full min-h-[48px] rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-base sm:text-sm font-medium text-slate-900 font-mono tabular-nums transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
-                />
-              </div>
+              <ModernYearSelect
+                id="sale-fy"
+                labelId="sale-fy-label"
+                value={inputs.saleFY}
+                options={SALE_FY_OPTIONS.map((opt) => opt.fy)}
+                onChange={handleSaleFYChange}
+                columns={1}
+              />
             </div>
           </div>
         </div>
@@ -351,7 +305,7 @@ export const PropertyCalculator: React.FC<PropertyCalculatorProps> = ({
                 </div>
                 {inputs.includeCess && (
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <dt className="text-slate-500">Includes 4% Cess</dt>
+                    <dt className="text-slate-500">Extra 4% Cess</dt>
                     <dd className="font-mono text-slate-700 tabular-nums">
                       {formatINR(result.optionA.cess)}
                     </dd>
@@ -391,11 +345,11 @@ export const PropertyCalculator: React.FC<PropertyCalculatorProps> = ({
               </h3>
               <div className="flex items-center gap-1 mt-0.5">
                 <p className="text-xs text-slate-500">
-                  Adjusted for price rise over time
+                  Adjusted for inflation over time
                 </p>
                 <InfoTooltip
-                  label="How adjusted cost works"
-                  content={`Formula: Buying Price × (Sale CII ${result.saleCII} ÷ Buy CII ${result.purchaseCII}). This raises your buying cost to match inflation so you pay 20% tax on a smaller profit.`}
+                  label="How inflation adjustment works"
+                  content={`Because prices rise over the years, this rule increases your buying price from ${inputs.purchaseFY} to ${inputs.saleFY} so you pay 20% tax on a smaller profit.`}
                 />
               </div>
 
@@ -419,10 +373,10 @@ export const PropertyCalculator: React.FC<PropertyCalculatorProps> = ({
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <dt className="text-slate-500 inline-flex items-center gap-1">
-                    <span>Adjusted Cost</span>
+                    <span>Adjusted Buying Price</span>
                     <InfoTooltip
-                      label="CII ratio"
-                      content={`Your buying cost adjusted using CII ${result.saleCII} / ${result.purchaseCII}.`}
+                      label="Adjusted buying price info"
+                      content={`What your buying price equals in ${inputs.saleFY} after adjusting for inflation.`}
                     />
                   </dt>
                   <dd className="font-mono font-medium text-slate-900 tabular-nums text-right break-words">
@@ -430,7 +384,7 @@ export const PropertyCalculator: React.FC<PropertyCalculatorProps> = ({
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                  <dt className="text-slate-700 font-medium">Adjusted Profit</dt>
+                  <dt className="text-slate-700 font-medium">Taxable Profit</dt>
                   <dd
                     className={`font-mono font-semibold tabular-nums text-right break-words ${
                       result.optionB.gain < 0 ? 'text-rose-600' : 'text-slate-900'
@@ -441,7 +395,7 @@ export const PropertyCalculator: React.FC<PropertyCalculatorProps> = ({
                 </div>
                 {inputs.includeCess && (
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <dt className="text-slate-500">Includes 4% Cess</dt>
+                    <dt className="text-slate-500">Extra 4% Cess</dt>
                     <dd className="font-mono text-slate-700 tabular-nums">
                       {formatINR(result.optionB.cess)}
                     </dd>
@@ -502,7 +456,7 @@ export const PropertyCalculator: React.FC<PropertyCalculatorProps> = ({
             </div>
             {inputs.includeCess && (
               <div className="flex items-center justify-between gap-2 text-xs">
-                <dt className="text-slate-500">Includes 4% Cess</dt>
+                <dt className="text-slate-500">Extra 4% Cess</dt>
                 <dd className="font-mono text-slate-700 tabular-nums">
                   {formatINR(result.optionA.cess)}
                 </dd>
@@ -517,47 +471,6 @@ export const PropertyCalculator: React.FC<PropertyCalculatorProps> = ({
           </dl>
         </div>
       )}
-
-      {/* Subtle Collapsible CII Reference Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-        <button
-          type="button"
-          onClick={() => setShowCiiTable((prev) => !prev)}
-          className="w-full min-h-[48px] px-5 py-3 flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900"
-        >
-          <span className="text-xs sm:text-sm font-medium text-slate-700">
-            View Official CII Index Table (2001–2025)
-          </span>
-          {showCiiTable ? (
-            <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
-          )}
-        </button>
-
-        {showCiiTable && (
-          <div className="px-5 pb-5 pt-3 border-t border-slate-100">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {PURCHASE_FY_OPTIONS.map((fy) => {
-                const isActivePurchase = fy === inputs.purchaseFY && isBeforeCutoff;
-                return (
-                  <div
-                    key={fy}
-                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs ${
-                      isActivePurchase
-                        ? 'bg-emerald-50 text-emerald-900 font-semibold'
-                        : 'bg-slate-50 text-slate-600'
-                    }`}
-                  >
-                    <span>{fy}</span>
-                    <span className="font-mono tabular-nums">{OFFICIAL_CII_TABLE[fy]}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 };

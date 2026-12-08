@@ -76,7 +76,7 @@ export function computeCombinedMetrics(
   const propertyLabel = !isBeforeCutoff
     ? '12.5% New Rule'
     : optimalIsB
-    ? '20% Indexed'
+    ? '20% Old Rule'
     : '12.5% New Rule';
 
   const propertyGain = propertyResult.optionA.gain;
@@ -337,11 +337,11 @@ export const CombinedSummaryCard: React.FC<CombinedSummaryCardProps> = ({
           <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1 min-w-0">
               <span className="text-xs sm:text-sm font-medium text-slate-700">
-                Add 4% Health &amp; Education Cess
+                Add 4% Cess
               </span>
               <InfoTooltip
                 label="What is 4% Cess?"
-                content="An extra 4% fee added on top of your income tax when filing your return in India."
+                content="India adds a 4% Health & Education fee (Cess) on top of your main tax bill."
               />
             </div>
             <button
